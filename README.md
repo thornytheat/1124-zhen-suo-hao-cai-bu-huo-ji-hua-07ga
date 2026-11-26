@@ -17,7 +17,10 @@ docker compose up --build -d
 - 用量建模 `demand_smoothing`
 - 残差区间 `reorder_bands`
 - 整箱分配 `carton_budget`
+- 到货排程 `arrival_schedule`
 - 消耗复盘 `consumption_review`
+
+整箱分配环节的「到货排程」证据按可维持天数、保质期与已验证需求给出每箱的分日到货时点：现货和在途先覆盖前段，后段已确认需求提前排到货但不提前压整周短保用量；前段、后段箱数与采购总额在同一补货单内对账。
 
 ## 查看运行结果
 

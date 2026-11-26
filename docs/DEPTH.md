@@ -12,6 +12,7 @@
 | M4 | 残差区间 | ValidationDemand处理证据 | `src/clinicstock/reorder_bands/contracts.py` `src/clinicstock/reorder_bands/algorithm.py` `src/clinicstock/reorder_bands/service.py` | `tests/test_reorder_bands.py` |
 | M5 | 整箱分配 | PurchaseRequest处理证据 | `src/clinicstock/carton_budget/contracts.py` `src/clinicstock/carton_budget/algorithm.py` `src/clinicstock/carton_budget/service.py` `src/clinicstock/carton_budget/purchase_portfolio.py` | `tests/test_carton_budget.py` `tests/test_purchase_portfolio.py` |
 | M6 | 消耗复盘 | ConsumptionClose处理证据 | `src/clinicstock/consumption_review/contracts.py` `src/clinicstock/consumption_review/algorithm.py` `src/clinicstock/consumption_review/service.py` `src/clinicstock/consumption_review/holdout_comparison.py` | `tests/test_consumption_review.py` `tests/test_holdout_comparison.py` |
+| M7 | 到货排程 | ArrivalInput处理证据 | `src/clinicstock/arrival_schedule/contracts.py` `src/clinicstock/arrival_schedule/algorithm.py` `src/clinicstock/arrival_schedule/service.py` `src/clinicstock/arrival_schedule/budget_reconcile.py` | `tests/test_arrival_schedule.py` `tests/test_budget_reconcile.py` `tests/test_arrival_pipeline.py` |
 
 ## 边界登记
 
@@ -25,3 +26,8 @@
 | TRAP-43 | 没有已核完整窗口时覆盖率留空 | `src/clinicstock/reorder_bands/algorithm.py` | `tests/test_reorder_bands.py::test_group_without_enough_closed_windows_leaves_buffer_unknown` |
 | TRAP-53 | 另一个诊室的预测批次不会改变原诊室预测 | `src/clinicstock/demand_smoothing/algorithm.py` | `tests/test_demand_smoothing.py::test_different_store_does_not_change_forecast` |
 | TRAP-54 | 模型平滑系数变化时拟合标识改变 | `src/clinicstock/demand_smoothing/algorithm.py` | `tests/test_demand_smoothing.py::test_different_smoothing_parameter_invalidates_fingerprint` |
+| TRAP-61 | 现货在途覆盖前段时不得提前买回整周短保耗材，后段已验证需求仍要提前排到货 | `src/clinicstock/arrival_schedule/algorithm.py` | `tests/test_arrival_schedule.py::test_on_hand_covers_front_days_so_first_case_is_not_bought_today` `tests/test_arrival_schedule.py::test_later_validated_demand_is_scheduled_before_the_gap_appears` |
+| TRAP-62 | 闭店与断供日不当作零需求，闭店日历独立留证且拉长保质期周转 | `src/clinicstock/arrival_schedule/algorithm.py` `src/clinicstock/pipeline.py` | `tests/test_arrival_pipeline.py::test_closure_days_are_flagged_not_treated_as_zero_demand_days` |
+| TRAP-63 | 晚到领用改变可维持天数从而改变到货时点 | `src/clinicstock/arrival_schedule/algorithm.py` | `tests/test_arrival_pipeline.py::test_late_usage_receipt_shifts_the_arrival_timing` |
+| TRAP-64 | 同一额度重算不重复计箱，前段、后段与采购总额对账到同一补货单 | `src/clinicstock/arrival_schedule/budget_reconcile.py` | `tests/test_budget_reconcile.py::test_recomputing_same_budget_never_double_counts_cases` `tests/test_arrival_pipeline.py::test_arrival_plan_reconciles_to_the_same_purchase_order` |
+| TRAP-65 | 保质期/冷位排不下的箱即使有预算也不得买回 | `src/clinicstock/arrival_schedule/algorithm.py` `src/clinicstock/arrival_schedule/budget_reconcile.py` | `tests/test_arrival_schedule.py::test_shelf_life_blocks_cases_that_would_expire` `tests/test_budget_reconcile.py::test_shelf_capped_cases_are_not_bought_even_with_budget_left` |
